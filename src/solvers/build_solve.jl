@@ -51,7 +51,7 @@ candidate_term_subsets(remaining_terms) = reverse(collect(powerset(remaining_ter
 # own (`h ∘ L` of a primal-dual method): the algorithm then applies the operator and its
 # adjoint every iteration, which is the generic `:precompose` cost, not nothing.
 function selection_cost(assumption, term_selection)
-    needs = needs_prox(assumption) ? :prox : :any
+    needs = formulation_needs(assumption)
     total = 0.0
     for term in term_selection
         _, cost = best_formulation(operator(term), term.f, displacement(term), term.lambda, needs)
