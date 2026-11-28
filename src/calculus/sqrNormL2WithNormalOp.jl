@@ -308,8 +308,9 @@ in the "one shared computation instead of N identical ones" sense (see `has_opti
 in `AbstractOperators.HCAT.jl`) -- neither of which describes what a `MatrixOp` offers.
 
 The exclusion follows the trait through the wrappers that forward it to a single inner
-operator (`Scale`, `AffineAdd`, `Reshape`, the last factor of a `Compose`, an `HCAT` of
-identical blocks), so a `MatrixOp` behind one of them is excluded as well. A `MatrixOp` inside a
+operator (`Scale`, `AffineAdd`, `Reshape`, the last factor of a `Compose`), so a `MatrixOp`
+behind one of them is excluded as well. An `HCAT` of identical blocks keeps the bypass whatever
+its blocks are: its one normal operator stands in for the N² block products. A `MatrixOp` inside a
 batching operator is not looked for.
 """
 reuses_optimized_normalop(op) = AbstractOperators.has_optimized_normalop(op) && !_forms_dense_gram(op)
@@ -322,7 +323,6 @@ _forms_dense_gram(op::AbstractOperators.Scale) = _forms_dense_gram(op.A)
 _forms_dense_gram(op::AbstractOperators.AffineAdd) = _forms_dense_gram(op.A)
 _forms_dense_gram(op::AbstractOperators.Reshape) = _forms_dense_gram(op.A)
 _forms_dense_gram(op::AbstractOperators.Compose) = _forms_dense_gram(op.A[end])
-_forms_dense_gram(op::AbstractOperators.HCAT) = _forms_dense_gram(op.A[1])
 
 # `size(op, i)` is a plain size tuple for a single-block operator and a tuple of such
 # tuples for a block operator (`HCAT`, `VCAT`), so count the elements of either shape.
