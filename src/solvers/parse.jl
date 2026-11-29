@@ -845,10 +845,11 @@ end
 function prepare_through_normal_op(term::Term, assumption, variables::NTuple{N, Variable}) where {N}
     needs_prox(assumption) && return nothing
     does_satisfy(term, assumption.func) || return nothing
-    kind, _ = best_formulation(operator(term), term.f, displacement(term), term.lambda, :any)
+    needs = formulation_needs(assumption)
+    kind, _ = best_formulation(operator(term), term.f, displacement(term), term.lambda, needs)
     kind === :normal_op || return nothing
     op = extract_operators(variables, term)
-    f = merge_function_with_operator(op, term.f, displacement(term), term.lambda)
+    f = merge_function_with_operator(op, term.f, displacement(term), term.lambda; needs)
     example_input = length(variables) > 1 ? ArrayPartition(Tuple(~var for var in variables)) : ~variables[1]
     return (
         assumption.func.first => f,
