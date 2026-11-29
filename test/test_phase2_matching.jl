@@ -1,8 +1,7 @@
-# Phase 2.3 — deterministic assumption matching in `parse_problem`.
-# Phase 2.4 — rejecting ruleset: a solver whose convexity/smoothness assumptions the
-# term structure cannot certify must fail at solve time with a diagnostic naming the
-# unsatisfied property, instead of silently running a solver that stalls or returns
-# a wrong answer.
+# Deterministic assumption matching in `parse_problem`, and the rejecting ruleset: a
+# solver whose convexity/smoothness assumptions the term structure cannot certify must fail
+# at solve time with a diagnostic naming the unsatisfied property, instead of silently
+# running a solver that stalls or returns a wrong answer.
 
 using ProximalAlgorithms: PANOCplus, ZeroFPR, FastForwardBackward
 
