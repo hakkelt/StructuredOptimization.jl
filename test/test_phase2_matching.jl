@@ -181,6 +181,19 @@ end
         end
     end
 
+    # A term an operator-slot algorithm only differentiates (NCG, L-BFGS) takes its normal
+    # operator under the same cost ranking, with the identity in the operator slot.
+    @testset "an operator-slot gradient consumer takes the normal operator" begin
+        x = Variable(8)
+        t = ls(fft(x)[1:2:8] - randn(ComplexF64, 4))
+        smooth_slot = ProximalAlgorithms.RepeatedOperatorTerm(:f => (SO_M.ProximalCore.is_smooth,), :L => (AbstractOperators.is_linear,))
+        @test SO_M.formulation_needs(smooth_slot) === :gradient
+        r = SO_M.prepare_through_normal_op(t, smooth_slot, (x,))
+        @test r !== nothing
+        @test r[1].second isa SO_M.SqrNormL2WithNormalOp
+        @test r[2].second isa AbstractOperators.Eye
+    end
+
     # The type-level fuse predicate must agree with the constructing one wherever the
     # constructing one is consulted; it is allowed to be conservative, never optimistic.
     @testset "normal_op_fuses agrees with fused_normal_op" begin
