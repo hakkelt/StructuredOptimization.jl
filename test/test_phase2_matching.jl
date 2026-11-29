@@ -199,6 +199,9 @@ end
             SO_M.extract_operators((uf, vf), ls(randn(30, 50) * uf + randn(30, 100) * vf)),
         )
         for op in ops
+            # an operator with an optimized normal operator takes that one without consulting
+            # the predicate (`fused_normal_op` and `normal_op_applicable` both shortcut it)
+            SO_M.reuses_optimized_normalop(op) && continue
             predicted = SO_M.normal_op_fuses(op) && SO_M.normal_op_worthwhile(op)
             @test predicted == (SO_M.fused_normal_op(op) !== nothing)
         end
