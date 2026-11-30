@@ -278,7 +278,10 @@ _fuses(::Type{T}) where {T} = !(T === Any || T === Union{} || T <: AbstractOpera
 Whether the `SqrNormL2WithNormalOp` formulation is a candidate for `λ · f(op·x + disp)`,
 decided without building anything. It mirrors the guards of [`with_normal_op`](@ref) — a
 squared ``\\ell_2`` norm with scalar weights, a displacement that is either absent or an
-array — plus [`normal_op_worthwhile`](@ref) and the type-level [`normal_op_fuses`](@ref).
+array — and the decision of [`fused_normal_op`](@ref): an operator whose optimized normal
+operator is reused (see [`reuses_optimized_normalop`](@ref)) qualifies whatever its shape;
+otherwise [`normal_op_worthwhile`](@ref) must hold, and the operator must either advertise an
+optimized normal operator or pass the type-level [`normal_op_fuses`](@ref).
 """
 normal_op_applicable(f, op, disp, λ) = false
 function normal_op_applicable(f::SqrNormL2, op::AbstractOperator, disp, λ)

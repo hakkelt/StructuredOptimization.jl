@@ -192,8 +192,8 @@ end
         end
     end
 
-    # The type-level fuse predicate must agree with the constructing one wherever the
-    # constructing one is consulted; it is allowed to be conservative, never optimistic.
+    # The parser's predicate must agree with the constructing one wherever the constructing one
+    # is consulted.
     @testset "normal_op_fuses agrees with fused_normal_op" begin
         Random.seed!(501)
         xf, yf = Variable(10), Variable(7)
