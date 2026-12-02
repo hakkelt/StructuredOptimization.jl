@@ -669,17 +669,16 @@ function prepare(term::Term, assumption::ProximalAlgorithms.LeastSquaresTerm, va
     aha = nothing
     if f isa SqrNormL2WithNormalOp
         lambda = term.lambda * f.lambda
-        op = f.A
-        b = -displacement(op)
-        op = remove_displacement(op)
+        b = _least_squares_target(f.A)
+        op = remove_displacement(f.A)
         # `f` already built AᴴA in its constructor; an algorithm that asks for it
         # (`assumption.AHA`) gets this one instead of forming an identical second copy.
         aha = remove_displacement(f.AᴴA)
     elseif f isa ProximalOperators.SqrNormL2
-        # Fold the function's own weight f.lambda in as well (it was ignored before).
+        # Fold the function's own weight f.lambda in as well.
         lambda = term.lambda * f.lambda
         op = extract_operators(variables, term)
-        b = -displacement(term)
+        b = _least_squares_target(op, displacement(term))
     else
         # ProximalOperators.LeastSquares carries its own embedded operator and vector
         # that this path does not read; reject rather than silently mis-scale it.
@@ -723,6 +722,15 @@ function prepare(term::Term, assumption::ProximalAlgorithms.LeastSquaresTerm, va
     else
         result
     end
+end
+
+# The least-squares target `b = -d` for the displacement `d` of `A x + d`, as an array of the
+# codomain of `A`: the algorithms form `Aᴴb` and compare its size with `x`, so a scalar
+# displacement (zero for a linear term) stands for that value in every entry.
+_least_squares_target(A) = _least_squares_target(remove_displacement(A), displacement(A))
+function _least_squares_target(A, d)
+    d isa Number || return -d
+    return fill!(AbstractOperators.allocate_in_codomain(A), -d)
 end
 
 function print_diagnostics(term::Term, assumption::ProximalAlgorithms.LeastSquaresTerm, variables::NTuple{N, Variable}) where {N}
