@@ -140,8 +140,13 @@ keeps_exact_prox(op, f) = is_aac_diagonal(op) || (f isa IndPoint && _matrix_of(o
 # fused pass, `1`, whatever its shape: a subsampled Fourier encoding, or a multi-variable
 # `HCAT` whose blocks share one, maps into a codomain smaller than its domain and its normal
 # operator is still the cheaper gradient. Everything else is priced as a dense Gram matrix,
-# `n / m`.
+# `n / m`; an `HCAT` padded with `Zeros` blocks is priced by its one remaining block.
 normal_op_cost(op, n, m) = reuses_optimized_normalop(op) ? 1.0 : n / m
+function normal_op_cost(op::AbstractOperators.HCAT, n, m)
+    reuses_optimized_normalop(op) && return 1.0
+    inner = _drop_zero_blocks(op)
+    return inner === op ? n / m : normal_op_cost(inner, _total_length(size(inner, 2)), m)
+end
 
 """
     best_formulation(op, f, disp, λ, needs = :any) -> (kind::Symbol, cost::Float64)
